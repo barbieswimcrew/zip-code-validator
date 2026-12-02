@@ -9,27 +9,39 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.0']
-        stability: [ prefer-stable ]
         include:
           - php: '8.0'
             stability: prefer-lowest
-            symfony-version: 5.4
+            symfony-version: '5.4.*'
           - php: '8.0'
-            symfony-version: 5.4
+            stability: prefer-stable
+            symfony-version: '5.4.*'
           - php: '8.1'
-            symfony-version: 5.4
+            stability: prefer-stable
+            symfony-version: '5.4.*'
           - php: '8.2'
-            symfony-version: 5.4
+            stability: prefer-stable
+            symfony-version: '5.4.*'
           - php: '8.2'
-            symfony-version: 6.4
+            stability: prefer-stable
+            symfony-version: '6.4.*'
           - php: '8.3'
-            symfony-version: 7.1
+            stability: prefer-stable
+            symfony-version: '7.4.*'
+          - php: '8.4'
+            stability: prefer-stable
+            symfony-version: '7.4.*'
+          - php: '8.5'
+            stability: prefer-stable
+            symfony-version: '8.1.*'
+          - php: '8.6'
+            stability: prefer-stable
+            symfony-version: '8.1.*'
 
-    name: PHP ${{ matrix.php }} - ${{ matrix.stability }} tests
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony-version }} - ${{ matrix.stability }}
     steps:
       # basically git clone
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Cache dependencies
         uses: actions/cache@v4
@@ -43,6 +55,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: pcov
           coverage: pcov
+          tools: composer:v2
 
       - name: Install dependencies
         env:
@@ -50,7 +63,7 @@ jobs:
         run: |
           composer global config --no-plugins allow-plugins.symfony/flex true
           composer global require --no-progress --no-scripts --no-plugins symfony/flex
-          composer update --no-interaction --prefer-dist --optimize-autoloader
+          composer update --no-interaction --prefer-dist --optimize-autoloader --${{ matrix.stability }}
 
       - name: Execute tests
         run: vendor/bin/phpunit -c ./phpunit.xml.dist ./tests
